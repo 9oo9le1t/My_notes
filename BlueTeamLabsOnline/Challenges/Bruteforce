@@ -1,0 +1,38 @@
+    Scenario
+Can you analyze logs from an attempted RDP bruteforce attack? One of our system administrators identified a large
+number of Audit Failure events in the Windows Security Event log. There are a number of different ways to approach 
+the analysis of these logs! Consider the suggested tools, but there are many others out there! 
+
+
+Tools Used
+
+• unzip / ls – Extracted the challenge archive and verified available log formats (.csv, .txt, .evtx).
+• less – Safely inspected READ ME.txt and BTLO_Bruteforce_Challenge.txt in the terminal to understand the event structure.
+• grep / sort / uniq – Parsed, filtered, deduplicated, and counted specific fields across the text logs.
+• IP2Location – Performed IP geolocation lookup to identify the country associated with the attacking IP.
+
+Investigation Steps & Commands
+
+1. Initial Triage:
+	• Opened READ ME.txt and BTLO_Bruteforce_Challenge.txt with less to review event formatting and confirm the bruteforce pattern (repeated Audit Failure events from a single source IP cycling through multiple source ports).
+2. Log Analysis & Artifact Extraction (BTLO_Bruteforce_Challenge.txt):
+	• Count total failed logon attempts:
+grep -c "Audit Failure" BTLO_Bruteforce_Challenge.txt
+
+	• Identify the Event ID associated with logon failures:
+grep "Event ID" BTLO_Bruteforce_Challenge.txt | sort -u
+
+	• Identify the most targeted user account(s):
+grep -A 2 "Account For Which Logon Failed:" BTLO_Bruteforce_Challenge.txt | grep "Account Name:" | sort | uniq -c | sort -nr
+
+	• Determine the logon failure reason:
+grep "Failure Reason" BTLO_Bruteforce_Challenge.txt | sort -u
+
+	• Extract the attacking source IP address:
+grep "Source Network Address" BTLO_Bruteforce_Challenge.txt | sort -u
+
+	• Identify the source port range (sorted numerically):
+grep "Source Port" BTLO_Bruteforce_Challenge.txt | sort -nu
+
+3. External Enrichment:
+	• Queried the extracted source IP address in IP2Location to determine its associated country and network attribution.
