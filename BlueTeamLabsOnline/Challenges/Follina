@@ -1,0 +1,21 @@
+    Scenario
+On a Friday evening when you were in a mood to celebrate your weekend, your team was alerted with a new RCE vulnerability actively being exploited. 
+
+          Tools Used
+
+• file – Verified the true file format (Microsoft Word 2007+ / .docx archive) regardless of the .doc extension.
+• md5sum / sha1sum / sha256sum – Generated cryptographic file hashes for integrity and threat intelligence lookups.
+• VirusTotal – Checked the file hashes against public threat intelligence databases.
+• unzip – Safely inspected the internal archive structure (-l) and extracted the XML components (-d) for static analysis.
+• less / grep – Safely inspected the extracted XML files in the terminal to locate external template relationships.
+
+          Investigation Steps & Findings
+
+1. Triage & Hashing:
+	• Ran file sample.doc to confirm the underlying container structure (OOXML / ZIP archive rather than legacy OLE2).
+	• Generated md5sum, sha1sum, and sha256sum hashes of sample.doc to pivot into VirusTotal without uploading or executing the file.
+2. Archive Inspection & Extraction:
+	• Listed the internal structure safely using unzip -l sample.doc.
+	• Extracted the contents into a dedicated working directory using unzip sample.doc -d extracted_follina.
+3. Payload & Relationship Analysis:
+	• Inspected the XML relationship files (specifically word/_rels/document.xml.rels) using less and grep to identify external targets (TargetMode="External") used to fetch the remote malicious payload.
