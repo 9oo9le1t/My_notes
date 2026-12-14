@@ -1,0 +1,26 @@
+Malicious .docx files (which are ZIP archives of XML parts) typically leave behind 
+  file-structure 
+  network
+  host/process 
+indicators of compromise (IOCs) rather than native VBA macros (since standard .docx files don't store macros natively, unlike .docm or .dotm). 
+You can review general IOC concepts in the Microsoft Security Indicators of Compromise Guide.
+
+                                                               File & XML Structure IOCs
+
+• Remote template injection: References to external .dotm or .docx templates in word/_rels/document.xml.rels (with TargetMode="External"), used to pull down remote content or macros when opened.
+• External relationships & links: Unexpected http:// or https:// URLs inside .rels files, headers, footers, or field codes (such as INCLUDEPICTURE or LINK) used to trigger outbound requests, leak info, or fetch payloads.
+• Embedded objects & OLE links: Unusual embedded files, ActiveX/OLE references, or legacy field codes (like DDE / DDEAUTO) inside the XML archive.
+• Mismatched file properties & metadata: Extension mismatches (for example, a file named .docx that is actually an archive, script, or differently formatted document) or suspicious author/revision metadata.
+• File hashes: MD5, SHA-1, or SHA-256 hashes of the .docx container, extracted XML/embedded payloads, or dropped files matched against threat intelligence feeds.
+
+
+                                                               Network IOCs
+
+• Outbound connections from Word: WINWORD.EXE making unexpected HTTP/HTTPS, DNS, or SMB connections to unfamiliar domains or IP addresses right when the document opens or is previewed.
+• Second-stage payload downloads: Requests for .hta, script, or executable files shortly after opening the document.
+
+
+                                                               Host & Behavioral IOCs
+
+• Suspicious child processes: WINWORD.EXE spawning shells or scripting engines such as powershell.exe, cmd.exe, wscript.exe, cscript.exe, mshta.exe, or rundll32.exe.
+• Dropped files & persistence: New scripts, executables, .lnk shortcuts, scheduled tasks, or registry run-key modifications appearing in temp, user, or startup directories after the file is opened
