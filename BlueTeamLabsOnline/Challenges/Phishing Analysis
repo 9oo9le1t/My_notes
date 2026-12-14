@@ -1,3 +1,23 @@
       Scenario
 A user has received a phishing email and forwarded it to the SOC. Can you investigate the email and attachment 
 to collect useful artifacts? 
+
+
+Tools Used
+
+• less (with internal search /) – Safely inspected the raw .eml file in the terminal without rendering HTML or triggering external links.
+• whois – Checked domain registration and IP ownership details.
+• URL2PNG – Safely previewed suspicious links without direct browser interaction.
+
+Investigation Steps & Findings
+
+To answer the challenge questions, I opened the .eml file using less and searched for the key email headers:
+• /Delivered-To: – Identified the target recipient's email address.
+• /Subject: – Extracted the email subject line used as the phishing lure.
+• /Date: – Determined the exact timestamp when the email was sent.
+• /IP (and Received: headers) – Located the originating IP address of the sender.
+
+External Enrichment
+
+• Used whois to gather infrastructure and registrar details for the extracted IP/domain.
+• Used URL2PNG to safely capture a visual snapshot of the phishing URL without exposing the analysis environment.
